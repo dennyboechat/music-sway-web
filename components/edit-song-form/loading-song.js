@@ -7,10 +7,18 @@ import styles from '@/styles/general.module.css';
 const LoadingSong = () => {
     const inputSkeletons = new Array(5).fill().map((v, i) =>
         <React.Fragment key={i}>
-            <Grid item xs={12} lg={6}>
+            <Grid
+                size={{
+                    xs: 12,
+                    lg: 6
+                }}>
                 <Skeleton variant="rectangular" height={60} />
             </Grid>
-            <Grid item xs={12} lg={6}>
+            <Grid
+                size={{
+                    xs: 12,
+                    lg: 6
+                }}>
                 <div />
             </Grid>
         </React.Fragment>
@@ -19,11 +27,15 @@ const LoadingSong = () => {
         <Container className={styles.content_container}>
             <Grid container rowSpacing={0.5}>
                 {inputSkeletons}
-                <Grid item xs={12} lg={6}>
+                <Grid
+                    size={{
+                        xs: 12,
+                        lg: 6
+                    }}>
                     <div />
                 </Grid>
             </Grid>
-            <Grid item xs={12}>
+            <Grid size={12}>
                 <Skeleton variant="rectangular" height={400} />
             </Grid>
         </Container>

@@ -10,7 +10,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import Grid from '@mui/material/Grid';
 import UserInvitationStatus from '@/components/edit-band-form/user-invitation-status';
-import { GraphQLClient } from 'graphql-request';
+import { createGraphQLClient } from '@/lib/graphql-client';
 import { userInvitationBandsQuery, playlistsQuery, bandsSongsQuery } from '@/graphQl/queries';
 import { updateUserInvitationBand } from '@/graphQl/mutations';
 import { useSWRConfig } from 'swr';
@@ -39,7 +39,7 @@ const UserInvitationBand = ({ userInvitation }) => {
             }
         }
         try {
-            const graphQLClient = new GraphQLClient('/api/edit-user-invitation-band');
+            const graphQLClient = createGraphQLClient('/api/edit-user-invitation-band');
             await graphQLClient.request(updateUserInvitationBand, variables);
         } catch (error) {
             throw Error(error);
@@ -118,7 +118,7 @@ const UserInvitationBand = ({ userInvitation }) => {
                 <AccordionDetails className="band_details">
                     <Grid container>
                         {userInvitation.members && userInvitation.members.map(member => (
-                            <Grid item xs={12} key={member.id} className={styles.band_details_row}>
+                            <Grid key={member.id} className={styles.band_details_row} size={12}>
                                 <span className={styles.margin_right_10px}>
                                     <UserInvitationStatus member={member} />
                                 </span>

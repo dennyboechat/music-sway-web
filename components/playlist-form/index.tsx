@@ -19,7 +19,7 @@ import { pick } from 'lodash';
 import { validatePlaylist } from '@/lib/utils';
 import Restriction, { getRestrictionByName } from '@/lib/restriction';
 import { createPlaylist, updatePlaylist, deletePlaylist } from '@/graphQl/mutations';
-import { GraphQLClient } from 'graphql-request';
+import { createGraphQLClient } from '@/lib/graphql-client';
 import { useSWRConfig } from 'swr';
 import { playlistsQuery } from '@/graphQl/queries';
 import { useConfigurationState } from '@/lib/configuration-store';
@@ -68,7 +68,7 @@ const PlaylistForm = ({ playlist, apiEndpoint }: { playlist: Playlist, apiEndpoi
         const entries = playlistEntries.map(obj => pick(obj, ['songId', 'orderIndex']));
 
         try {
-            const graphQLClient = new GraphQLClient(apiEndpoint);
+            const graphQLClient = createGraphQLClient(apiEndpoint);
             
             if (playlist.id) {
                 // Update existing playlist
@@ -127,7 +127,7 @@ const PlaylistForm = ({ playlist, apiEndpoint }: { playlist: Playlist, apiEndpoi
     const onConfirmDelete = async () => {
         setDeleting(true);
         try {
-            const graphQLClient = new GraphQLClient('/api/delete-playlist');
+            const graphQLClient = createGraphQLClient('/api/delete-playlist');
             await graphQLClient.request(deletePlaylist, { id: playlist.id });
         } catch (error: any) {
             throw Error(error);
@@ -214,8 +214,12 @@ const PlaylistForm = ({ playlist, apiEndpoint }: { playlist: Playlist, apiEndpoi
         <form>
             <Header titleSuffix={playlistNameHeader} />
             <Container className={styles.content_container}>
-                <Grid container direction={columnDirection}>
-                    <Grid item xs={12} lg={6}>
+                <Grid container sx={{ flexDirection: columnDirection }}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            lg: 6
+                        }}>
                         <TextField
                             id="playlistName"
                             label="Playlist Name"
@@ -226,12 +230,19 @@ const PlaylistForm = ({ playlist, apiEndpoint }: { playlist: Playlist, apiEndpoi
                             autoFocus
                             autoComplete="off"
                             className="default_bottom_margin"
-                            inputProps={{ maxLength: 255 }}
                             error={hasErrors}
                             helperText={hasErrors ? "Hey add a Playlist Name mate!" : null}
+                            slotProps={{
+                                htmlInput: { maxLength: 255 }
+                            }}
                         />
                     </Grid>
-                    <Grid item xs={12} lg={6} className={styles.text_align_right}>
+                    <Grid
+                        className={styles.text_align_right}
+                        size={{
+                            xs: 12,
+                            lg: 6
+                        }}>
                         <RestrictionSelection
                             id="playlist_restriction"
                             selectedRestrictionId={playlistRestrictionId}
@@ -240,7 +251,12 @@ const PlaylistForm = ({ playlist, apiEndpoint }: { playlist: Playlist, apiEndpoi
                         />
                     </Grid>
                 </Grid>
-                <Grid container item xs={12} lg={6}>
+                <Grid
+                    container
+                    size={{
+                        xs: 12,
+                        lg: 6
+                    }}>
                     <TextField
                         id="playlistObservation"
                         label="Observation"
@@ -250,7 +266,9 @@ const PlaylistForm = ({ playlist, apiEndpoint }: { playlist: Playlist, apiEndpoi
                         multiline
                         autoComplete="off"
                         className="default_bottom_margin"
-                        inputProps={{ maxLength: 2550 }}
+                        slotProps={{
+                            htmlInput: { maxLength: 2550 }
+                        }}
                     />
                 </Grid>
                 <PlaylistSongEntry

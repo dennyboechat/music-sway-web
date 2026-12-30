@@ -71,7 +71,7 @@ export const AuthProvider: React.FC = (props) => {
         },
         body: JSON.stringify({
           query: `{
-            user(email: "${session.user.email}") {
+            user {
               id,
               name,
               email,
@@ -80,7 +80,14 @@ export const AuthProvider: React.FC = (props) => {
         }),
       })
         .then((res) => res.json())
-        .then((res) => setCurrentUser(res.data));
+        .then((res) => {
+          // A failed lookup must not be mistaken for a new user.
+          if (res.errors) {
+            throw new Error(res.errors[0]?.message);
+          }
+          setCurrentUser(res.data);
+        })
+        .catch((error) => console.error('Error loading user:', error));
     }
   }, [session, status]);
 

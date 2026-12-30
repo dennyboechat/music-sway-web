@@ -10,23 +10,20 @@ import FloatingButton from '@/components/floating-button';
 import SaveIcon from '@mui/icons-material/Save';
 import styles from '@/styles/general.module.css';
 import { createUser } from '@/graphQl/mutations';
-import { GraphQLClient } from 'graphql-request';
+import { createGraphQLClient } from '@/lib/graphql-client';
 import { useMessageState } from '@/lib/message-store';
 import { songsQuery, userInvitationBandsQuery, bandsQuery } from '@/graphQl/queries';
 import { validateUser } from '@/lib/utils';
 import { useSWRConfig } from 'swr';
+import { useSession } from 'next-auth/react';
 
-const NewUserPage = () => {
-    const { newUser } = useAuthProvider();
+const NewUserForm = ({ user }) => {
+    const { update: refreshSession } = useSession();
     const { setAlertMessage } = useMessageState();
-    const [userName, setUserName] = React.useState(newUser?.name);
+    const [userName, setUserName] = React.useState(user.name || '');
     const [hasErrors, setHasErrors] = React.useState(false);
     const [saving, setSaving] = React.useState(false);
     const { mutate } = useSWRConfig();
-
-    if (!newUser) {
-        return null;
-    }
 
     const onSave = () => async () => {
         const invalidMessages = validateUser({ userName });
@@ -41,19 +38,23 @@ const NewUserPage = () => {
         let variables = {
             input: {
                 name: userName,
-                email: newUser.email,
             }
         }
 
         try {
-            const graphQLClient = new GraphQLClient('/api/create-user');
-            await graphQLClient.request(createUser, variables);
+            const graphQLClient = createGraphQLClient('/api/create-user');
+            const { addUser } = await graphQLClient.request(createUser, variables);
+            if (!addUser) {
+                throw new Error('User was not created.');
+            }
         } catch (error) {
             console.error(error);
             setAlertMessage({ message: `Damn it! Some error occurred.`, severity: 'error' });
             setSaving(false);
             return;
         }
+        // Makes AuthProvider load the user that was just created.
+        await refreshSession();
         mutate(songsQuery);
         mutate(bandsQuery);
         mutate(userInvitationBandsQuery);
@@ -68,11 +69,16 @@ const NewUserPage = () => {
         <>
             <HeaderPanel showSignInButton={false} />
             <Container className={styles.content_container}>
-                <Grid container item xs={12} lg={6}>
-                    {newUser.photo &&
+                <Grid
+                    container
+                    size={{
+                        xs: 12,
+                        lg: 6
+                    }}>
+                    {user.photo &&
                         <Avatar
                             id="user_avatar"
-                            src={newUser.photo}
+                            src={user.photo}
                             sx={{ width: 56, height: 56 }}
                             className="default_bottom_margin"
                         />
@@ -87,14 +93,16 @@ const NewUserPage = () => {
                         autoFocus
                         autoComplete="off"
                         className="default_bottom_margin"
-                        inputProps={{ maxLength: 255 }}
                         error={hasErrors}
                         helperText={hasErrors ? "I know, I know, but we need to know your name." : null}
+                        slotProps={{
+                            htmlInput: { maxLength: 255 }
+                        }}
                     />
                     <TextField
                         id="email"
                         label="Email"
-                        value={newUser.email}
+                        value={user.email || ''}
                         fullWidth
                         className="default_bottom_margin"
                         disabled
@@ -113,6 +121,16 @@ const NewUserPage = () => {
             </Container>
         </>
     );
+}
+
+const NewUserPage = () => {
+    const { newUser } = useAuthProvider();
+
+    if (!newUser) {
+        return null;
+    }
+
+    return <NewUserForm user={newUser.user} />;
 }
 
 export default NewUserPage;

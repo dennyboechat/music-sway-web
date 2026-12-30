@@ -7,10 +7,12 @@ import { authOptions } from './auth/[...nextauth]';
 
 const resolvers = {
     Query: {
-        user: async (root, { email }) => {
+        user: async (root, args, context) => {
             try {
+                // Users can only look themselves up, so the email always comes from the session.
+                const email = context?.session?.user?.email;
                 if (!email) {
-                    return null;
+                    throw new Error('User not authenticated.');
                 }
                 
                 const results = await query(`

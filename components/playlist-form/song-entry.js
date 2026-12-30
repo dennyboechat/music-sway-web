@@ -47,7 +47,9 @@ const PlaylistSongEntry = ({ playlistEntries, setPlaylistEntries, disabledButton
             >
                 <div>
                     {item.title}
-                    <Typography variant="caption" display="block" gutterBottom color="textSecondary">
+                    <Typography variant="caption" gutterBottom color="textSecondary" sx={{
+                        display: "block"
+                    }}>
                         {item.artist}
                     </Typography>
                 </div>
@@ -83,7 +85,9 @@ const PlaylistSongEntry = ({ playlistEntries, setPlaylistEntries, disabledButton
                             >
                                 <div>
                                     {foundSong.title}
-                                    <Typography variant="caption" display="block" gutterBottom color="textSecondary">
+                                    <Typography variant="caption" gutterBottom color="textSecondary" sx={{
+                                        display: "block"
+                                    }}>
                                         {foundSong.artist}
                                     </Typography>
                                 </div>
@@ -150,15 +154,17 @@ const PlaylistSongEntry = ({ playlistEntries, setPlaylistEntries, disabledButton
 
     return (
         <Grid container spacing={2}>
-            <Grid item xs={gridSize}>
+            <Grid size={gridSize}>
                 {songsList}
             </Grid>
-            <Grid item xs={gridSize}>
+            <Grid size={gridSize}>
                 <div className={styles.playlist_songs_title}>
                     <Typography color="primary">
                         {'Playlist Songs'}
                     </Typography>
-                    <Typography variant="caption" display="block" gutterBottom color="textSecondary">
+                    <Typography variant="caption" gutterBottom color="textSecondary" sx={{
+                        display: "block"
+                    }}>
                         {isBiggerResolution ? '(drag and drop the songs bellow)' : '(drop bellow)'}
                     </Typography>
                 </div>

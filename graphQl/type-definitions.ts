@@ -137,7 +137,7 @@ export const typeDefs = gql`
     }
 
     type Query {
-        user(email: String!): User
+        user: User
         song(id: ID!): Song
         songs: [Song]
         bandsSongs: [Song]

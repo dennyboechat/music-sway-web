@@ -37,7 +37,9 @@ const HomePage = () => (
                 </Button>
             </div>
             <div className={styles.home_page_footer}>
-                <Typography variant="caption" display="block" gutterBottom color="textSecondary">
+                <Typography variant="caption" gutterBottom color="textSecondary" sx={{
+                    display: "block"
+                }}>
                     Developed by Denny Boechat
                 </Typography>
             </div>

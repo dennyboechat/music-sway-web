@@ -1,9 +1,9 @@
 import { v4 } from 'uuid';
 import Restriction from '@/lib/restriction';
 import { orderBy, forEach } from 'lodash';
-import type { NewSongEntry, NewSong, Song, NewPlaylist, User, Context, Query } from 'types';
+import type { NewSongEntry, NewSong, Song, NewPlaylist, User, Context, Query } from '../types';
 
-let scroll: NodeJS.Timer;
+let scroll: ReturnType<typeof setInterval>;
 
 export const getNewSongEntry = (): NewSongEntry => {
     return {
@@ -72,7 +72,7 @@ export const validateBand = ({ bandName }: { bandName: string }): string[] => {
 
 export const validateUser = ({ userName }: { userName: string }): string[] => {
     const invalidMessages = [];
-    if (!userName || userName.trim.length) {
+    if (!userName || !userName.trim()) {
         invalidMessages.push('Your Name');
     }
     return invalidMessages;

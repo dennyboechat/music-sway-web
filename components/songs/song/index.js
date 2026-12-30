@@ -40,7 +40,9 @@ const Song = ({ song, onSelectSong, disableSelectSong }) => {
       <Typography component="h4" color="primary">
         {song.title}
       </Typography>
-      <Typography variant="caption" display="block" gutterBottom color="textSecondary">
+      <Typography variant="caption" gutterBottom color="textSecondary" sx={{
+        display: "block"
+      }}>
         {song.artist}
       </Typography>
     </div>
@@ -163,7 +165,9 @@ const Song = ({ song, onSelectSong, disableSelectSong }) => {
 
     const songObservation = song.observation && (
       <div className={styles.song_observation_footer}>
-        <Typography variant="caption" display="block" gutterBottom>
+        <Typography variant="caption" gutterBottom sx={{
+          display: "block"
+        }}>
           {song.observation}
         </Typography>
       </div>
@@ -173,7 +177,9 @@ const Song = ({ song, onSelectSong, disableSelectSong }) => {
       <>
         {songObservation}
         {!isSongOwner &&
-          <Typography variant="caption" display="block" gutterBottom>
+          <Typography variant="caption" gutterBottom sx={{
+            display: "block"
+          }}>
             <br />
             {`By ${song.ownerName}`}
           </Typography>

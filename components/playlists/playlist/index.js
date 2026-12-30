@@ -45,10 +45,14 @@ const Playlist = ({ playlist }) => {
                         <Typography component="h4">
                             {playlist.name}
                         </Typography>
-                        <Typography variant="caption" display="block" gutterBottom color="textSecondary">
+                        <Typography variant="caption" gutterBottom color="textSecondary" sx={{
+                            display: "block"
+                        }}>
                             {playlistSubText}
                         </Typography>
-                        <Typography variant="caption" display="block" gutterBottom color="textSecondary">
+                        <Typography variant="caption" gutterBottom color="textSecondary" sx={{
+                            display: "block"
+                        }}>
                             {playlist.observation}
                         </Typography>
                     </div>

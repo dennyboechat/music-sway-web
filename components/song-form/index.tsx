@@ -24,7 +24,7 @@ import { uniqBy, map, without, pick, forEach, filter, cloneDeep, orderBy } from 
 import { getNewSongEntry, validateSong } from '@/lib/utils';
 import Restriction, { getRestrictionByName } from '@/lib/restriction';
 import { createSong, updateSong, deleteSong } from '@/graphQl/mutations';
-import { GraphQLClient } from 'graphql-request';
+import { createGraphQLClient } from '@/lib/graphql-client';
 import { useSWRConfig } from 'swr';
 import { songsQuery } from '@/graphQl/queries';
 import { Song, SongArtist, SongCategory, SongEntry } from '@/components/types/SongProps';
@@ -94,7 +94,7 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
         }
 
         try {
-            const graphQLClient = new GraphQLClient(apiEndpoint);
+            const graphQLClient = createGraphQLClient(apiEndpoint);
             await graphQLClient.request(song.id ? updateSong : createSong, variables);
         } catch (error) {
             console.error(JSON.stringify(error, undefined, 2));
@@ -131,7 +131,7 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
     const onConfirmDelete = async () => {
         setDeleting(true);
         try {
-            const graphQLClient = new GraphQLClient('/api/delete-song');
+            const graphQLClient = createGraphQLClient('/api/delete-song');
             await graphQLClient.request(deleteSong, { id: song.id });
         } catch (error: any) {
             throw Error(error);
@@ -241,8 +241,12 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
         <form>
             <Header titleSuffix={songTitleHeader} />
             <Container className={styles.content_container}>
-                <Grid container direction={columnDirection}>
-                    <Grid item xs={12} lg={6}>
+                <Grid container sx={{ flexDirection: columnDirection }}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            lg: 6
+                        }}>
                         <TextField
                             id="songTitle"
                             label="Song Title"
@@ -253,12 +257,19 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
                             autoFocus
                             autoComplete="off"
                             className="default_bottom_margin"
-                            inputProps={{ maxLength: 255 }}
                             error={hasErrors}
                             helperText={hasErrors ? "Add a Song Title dude!" : null}
+                            slotProps={{
+                                htmlInput: { maxLength: 255 }
+                            }}
                         />
                     </Grid>
-                    <Grid item xs={12} lg={6} className={styles.text_align_right}>
+                    <Grid
+                        className={styles.text_align_right}
+                        size={{
+                            xs: 12,
+                            lg: 6
+                        }}>
                         <RestrictionSelection
                             id="song_restriction"
                             selectedRestrictionId={songRestrictionId}
@@ -267,7 +278,12 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
                         />
                     </Grid>
                 </Grid>
-                <Grid container item xs={12} lg={6}>
+                <Grid
+                    container
+                    size={{
+                        xs: 12,
+                        lg: 6
+                    }}>
                     <Autocomplete
                         id="artistAutocomplete"
                         freeSolo
@@ -281,15 +297,20 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
                                 {...params}
                                 id="artist"
                                 label="Artist"
-                                InputProps={{
-                                    ...params.InputProps,
-                                    inputProps: { ...params.inputProps, maxLength: 255 }
+                                slotProps={{
+                                    ...params.slotProps,
+                                    htmlInput: { ...params.slotProps.htmlInput, maxLength: 255 },
                                 }}
                             />
                         )}
                     />
                 </Grid>
-                <Grid container item xs={12} lg={6}>
+                <Grid
+                    container
+                    size={{
+                        xs: 12,
+                        lg: 6
+                    }}>
                     <Autocomplete
                         id="categoryAutocomplete"
                         freeSolo
@@ -303,15 +324,20 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
                                 {...params}
                                 id="category"
                                 label="Category"
-                                InputProps={{
-                                    ...params.InputProps,
-                                    inputProps: { ...params.inputProps, maxLength: 255 }
+                                slotProps={{
+                                    ...params.slotProps,
+                                    htmlInput: { ...params.slotProps.htmlInput, maxLength: 255 },
                                 }}
                             />
                         )}
                     />
                 </Grid>
-                <Grid container item xs={12} lg={6}>
+                <Grid
+                    container
+                    size={{
+                        xs: 12,
+                        lg: 6
+                    }}>
                     <TextField
                         id="songObservation"
                         label="Observation"
@@ -321,10 +347,12 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
                         multiline
                         autoComplete="off"
                         className="default_bottom_margin"
-                        inputProps={{ maxLength: 2550 }}
+                        slotProps={{
+                            htmlInput: { maxLength: 2550 }
+                        }}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     {
                         songEntries.map(entry => (
                             <SongEntryForm
@@ -337,7 +365,7 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
                         ))
                     }
                 </Grid>
-                <Grid item xs={12} className={styles.text_align_right}>
+                <Grid className={styles.text_align_right} size={12}>
                     <Button
                         id="addEntry"
                         onClick={addEntry}

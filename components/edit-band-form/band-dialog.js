@@ -15,7 +15,7 @@ import Typography from '@mui/material/Typography';
 import styles from '@/styles/general.module.css';
 import { useMessageState } from '@/lib/message-store';
 import { validateBand, validateEmail, focusLastElement } from '@/lib/utils';
-import { GraphQLClient } from 'graphql-request';
+import { createGraphQLClient } from '@/lib/graphql-client';
 import { useSWRConfig } from 'swr';
 import { createBand, updateBand } from '@/graphQl/mutations';
 import { bandsQuery } from '@/graphQl/queries';
@@ -137,7 +137,7 @@ const BandDialog = ({ band, dialogShown, onDialogClose }) => {
 
         try {
             const apiEndpoint = isUpdate ? '/api/edit-band' : '/api/create-band';
-            const graphQLClient = new GraphQLClient(apiEndpoint);
+            const graphQLClient = createGraphQLClient(apiEndpoint);
             await graphQLClient.request(isUpdate ? updateBand : createBand, variables);
         } catch (error) {
             console.error(error);
@@ -186,17 +186,19 @@ const BandDialog = ({ band, dialogShown, onDialogClose }) => {
                         fullWidth
                         autoFocus
                         autoComplete="off"
-                        inputProps={{ maxLength: 255 }}
                         className="default_bottom_margin"
                         error={hasBandNameErrors}
                         helperText={hasBandNameErrors ? "Whaaat?! No Band Name?!" : null}
+                        slotProps={{
+                            htmlInput: { maxLength: 255 }
+                        }}
                     />
                     <Typography component="h4" color="primary" className={styles.margin_bottom_10px}>
                         {'Invite members to join this awesome band:'}
                     </Typography>
                     {invitations.map((invitation, index) => (
                         <Grid container key={`invitationEmail_${invitation.uuid}`}>
-                            <Grid item xs={9}>
+                            <Grid size={9}>
                                 <TextField
                                     id={`invitationEmail_${invitation.uuid}`}
                                     label="Member Email (Same used in SPOTIFY)"
@@ -205,15 +207,17 @@ const BandDialog = ({ band, dialogShown, onDialogClose }) => {
                                     fullWidth
                                     autoComplete="off"
                                     type="email"
-                                    inputProps={{ maxLength: 255 }}
                                     className="default_bottom_margin"
                                     disabled={invitation.id !== undefined}
                                     error={hasInvitationErrors({ invitation })}
                                     helperText={hasInvitationErrors({ invitation }) ? "Invalid Email" : null}
+                                    slotProps={{
+                                        htmlInput: { maxLength: 255 }
+                                    }}
                                 />
                             </Grid>
                             {invitation.id &&
-                                <Grid item xs={3} className={styles.text_align_right}>
+                                <Grid className={styles.text_align_right} size={3}>
                                     {isBiggerResolution &&
                                         <Button
                                             id={`removeEmail_${index}`}
@@ -241,7 +245,7 @@ const BandDialog = ({ band, dialogShown, onDialogClose }) => {
                                 </Grid>
                             }
                             {index + 1 === invitations.length &&
-                                <Grid item xs={3} className={styles.text_align_right}>
+                                <Grid className={styles.text_align_right} size={3}>
                                     {isBiggerResolution &&
                                         <Button
                                             id="addEmail"

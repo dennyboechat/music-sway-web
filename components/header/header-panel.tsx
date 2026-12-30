@@ -4,6 +4,8 @@ import IconButton from '@mui/material/IconButton';
 import { useMediaQuery, Theme } from '@mui/material';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
+import Popover from '@mui/material/Popover';
+import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import MsLogo from '@/components/ms-logo';
@@ -17,7 +19,7 @@ import { useConfigurationState } from '@/lib/configuration-store';
 import { useAuthProvider } from '@/lib/auth-provider';
 import Image from 'next/image';
 
-const HeaderPanel = ({ children, showSignInButton = true }: { children?: JSX.Element, showSignInButton?: boolean }) => {
+const HeaderPanel = ({ children, showSignInButton = true }: { children?: React.JSX.Element, showSignInButton?: boolean }) => {
     const { loggedUser, status } = useAuthProvider();
     const { setShowDrawerMenu } = useConfigurationState();
     const [anchorElUser, setAnchorElUser] = React.useState<HTMLButtonElement | null>(null);
@@ -105,15 +107,15 @@ const HeaderPanel = ({ children, showSignInButton = true }: { children?: JSX.Ele
     } else if (showSignInButton) {
         userData = (
             <>
-                <MenuItem
+                <ListItemButton
                     id="signInMenuButton"
                     onClick={() => setShowSignInMenu(!showSignInMenu)}
-                    component="li"
+                    sx={{ flex: 'none', width: 'auto', whiteSpace: 'nowrap' }}
                     disabled={signInProgress}
                 >
                     <ListItemText primary="Sign in" />
-                </MenuItem>
-                <Menu
+                </ListItemButton>
+                <Popover
                     sx={{ mt: '45px' }}
                     anchorOrigin={{
                         vertical: 'top',
@@ -127,6 +129,7 @@ const HeaderPanel = ({ children, showSignInButton = true }: { children?: JSX.Ele
                     open={showSignInMenu}
                     onClose={() => setShowSignInMenu(!showSignInMenu)}
                     className={styles.general_header_user_menu_sing_in}
+                    slotProps={{ paper: { sx: { py: 1 } } }}
                 >
                     <Button
                         id="signInButton"
@@ -148,7 +151,7 @@ const HeaderPanel = ({ children, showSignInButton = true }: { children?: JSX.Ele
                         secondary="You need SPOTIFY account to log in."
                         className={styles.general_header_user_menu_sing_in_text}
                     />
-                </Menu>
+                </Popover>
             </>
         );
     }

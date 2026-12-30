@@ -90,8 +90,13 @@ const SongEntryForm = ({
 
     return (
         <div key={entry.uuid} className={className}>
-            <Grid container direction={columnDirection}>
-                <Grid item xs={12} lg={6} className="default_half_bottom_margin">
+            <Grid container sx={{ flexDirection: columnDirection }}>
+                <Grid
+                    className="default_half_bottom_margin"
+                    size={{
+                        xs: 12,
+                        lg: 6
+                    }}>
                     <Autocomplete
                         id="entryTitleAutoComplete"
                         freeSolo
@@ -105,15 +110,20 @@ const SongEntryForm = ({
                                 {...params}
                                 id="entryTitle"
                                 label="Section Header"
-                                InputProps={{
-                                    ...params.InputProps,
-                                    inputProps: { ...params.inputProps, maxLength: 255 }
+                                slotProps={{
+                                    ...params.slotProps,
+                                    htmlInput: { ...params.slotProps.htmlInput, maxLength: 255 },
                                 }}
                             />
                         )}
                     />
                 </Grid>
-                <Grid item xs={12} lg={6} className={styles.text_align_right}>
+                <Grid
+                    className={styles.text_align_right}
+                    size={{
+                        xs: 12,
+                        lg: 6
+                    }}>
                     {deleteEntryButton}
                 </Grid>
             </Grid>

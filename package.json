@@ -3,48 +3,48 @@
   "version": "1.0.0",
   "private": true,
   "engines": {
-    "node": ">=20.x"
+    "node": ">=20.19.0"
   },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "migrate": "node scripts/migrate-db.js",
     "drop-tables": "node scripts/drop-tables.js"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^5.16.15",
-    "@mui/material": "^5.16.15",
-    "@tinymce/tinymce-react": "^6.3.0",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@tinymce/tinymce-react": "^6.3.1",
     "@vercel/postgres": "^0.10.0",
     "apollo-server-micro": "^3.13.0",
-    "dotenv": "^16.4.7",
-    "graphql": "^16.11.0",
-    "graphql-request": "^6.1.0",
-    "html-react-parser": "^5.2.6",
-    "lodash": "4.17.21",
-    "next": "^15.5.3",
-    "next-auth": "^4.24.11",
+    "classnames": "^2.5.1",
+    "dotenv": "^18.0.10",
+    "graphql": "^16.16.0",
+    "graphql-request": "^7.4.0",
+    "html-react-parser": "^6.1.15",
+    "lodash": "^4.18.1",
+    "next": "^16.5.3",
+    "next-auth": "^4.24.15",
     "nosleep.js": "0.12.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-sortablejs": "6.1.4",
     "serverless-mysql": "^2.1.0",
-    "sortablejs": "^1.15.6",
-    "swiper": "^11.1.15",
-    "swr": "^2.3.6",
-    "uuid": "^10.0.0"
+    "sortablejs": "^1.15.7",
+    "swiper": "^14.6.0",
+    "swr": "^2.5.1",
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
-    "@types/lodash": "^4.17.20",
-    "@types/react": "^18.3.24",
-    "@types/sortablejs": "^1.15.8",
-    "@types/uuid": "^10.0.0",
-    "eslint": "^9.35.0",
-    "eslint-config-next": "^15.5.3",
-    "typescript": "^5.9.2"
+    "@types/lodash": "^4.17.28",
+    "@types/react": "^19.3.4",
+    "@types/sortablejs": "^1.15.9",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "typescript": "^6.0.3"
   }
 }

@@ -39,26 +39,28 @@ const FilterInput = ({ id, placeholder, value, setValue, className }) => {
                 fullWidth={true}
                 onChange={e => setInputValue(e.target.value)}
                 inputRef={inputRef}
-                InputProps={{
-                    startAdornment:
-                        <InputAdornment position="start">
-                            <SearchIcon />
-                        </InputAdornment>,
-                    endAdornment:
-                        <InputAdornment position="end">
-                            {value && value.length &&
-                                <IconButton
-                                    id={`${id}_filterCleanButton`}
-                                    className={styles.icon_button}
-                                    onClick={onCleanButtonClick}
-                                >
-                                    <CloseIcon />
-                                </IconButton>
-                            }
-                        </InputAdornment>,
-                    classes: {
-                        notchedOutline: styles.search_input,
-                    },
+                slotProps={{
+                    input: {
+                        startAdornment:
+                            <InputAdornment position="start">
+                                <SearchIcon />
+                            </InputAdornment>,
+                        endAdornment:
+                            <InputAdornment position="end">
+                                {value && value.length &&
+                                    <IconButton
+                                        id={`${id}_filterCleanButton`}
+                                        className={styles.icon_button}
+                                        onClick={onCleanButtonClick}
+                                    >
+                                        <CloseIcon />
+                                    </IconButton>
+                                }
+                            </InputAdornment>,
+                        classes: {
+                            notchedOutline: styles.search_input,
+                        },
+                    }
                 }}
             />
         </div>

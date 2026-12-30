@@ -11,7 +11,7 @@ import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import Typography from '@mui/material/Typography';
 import { useSWRConfig } from 'swr';
-import { GraphQLClient } from 'graphql-request';
+import { createGraphQLClient } from '@/lib/graphql-client';
 import { bandsQuery } from '@/graphQl/queries';
 import { deleteBand } from '@/graphQl/mutations';
 import { useMessageState } from '@/lib/message-store';
@@ -38,7 +38,7 @@ const BandDetails = ({ band, onEditBand }) => {
     const onConfirmDeleteBand = async () => {
         setDeleting(true);
         try {
-            const graphQLClient = new GraphQLClient('/api/delete-band');
+            const graphQLClient = createGraphQLClient('/api/delete-band');
             await graphQLClient.request(deleteBand, { id: band.id });
         } catch (error) {
             throw Error(error);
@@ -102,7 +102,7 @@ const BandDetails = ({ band, onEditBand }) => {
             <AccordionDetails className="band_details">
                 <Grid container>
                     {band.members && band.members.map(member => (
-                        <Grid item xs={12} key={member.id} className={styles.band_details_row}>
+                        <Grid key={member.id} className={styles.band_details_row} size={12}>
                             <span className={styles.margin_right_10px}>
                                 <UserInvitationStatus member={member} />
                             </span>

@@ -1,5 +1,5 @@
 import { map, find } from 'lodash';
-import type { BandUserStatus } from 'types';
+import type { BandUserStatus } from '../types';
 
 const singleton = Object.freeze({
     APPROVED: { name: 'APPROVED', id: 1, label: 'Confirmed' },

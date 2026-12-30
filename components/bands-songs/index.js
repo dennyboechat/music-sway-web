@@ -14,7 +14,7 @@ import { filterSongs } from '@/lib/utils';
 import { cloneDeep, forEach, remove, orderBy } from 'lodash';
 import { useMessageState } from '@/lib/message-store';
 import { copySongs } from '@/graphQl/mutations';
-import { GraphQLClient } from 'graphql-request';
+import { createGraphQLClient } from '@/lib/graphql-client';
 import { songsQuery } from '@/graphQl/queries';
 import { useSWRConfig } from 'swr';
 
@@ -40,7 +40,7 @@ const BandsSongs = () => {
             songsIds.push(Number(song.id));
         });
         try {
-            const graphQLClient = new GraphQLClient('/api/copy-songs');
+            const graphQLClient = createGraphQLClient('/api/copy-songs');
             await graphQLClient.request(copySongs, { ids: songsIds });
         } catch (error) {
             throw Error(error);

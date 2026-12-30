@@ -22,6 +22,18 @@ const themeDark = createTheme({
             xl: 1536,
         },
     },
+    components: {
+        MuiContainer: {
+            styleOverrides: {
+                // Grid items size themselves from variables set by a parent Grid container.
+                // These defaults keep sizes working for Grids placed directly in a Container.
+                root: {
+                    '--Grid-parent-columns': 12,
+                    '--Grid-parent-columnSpacing': '0px',
+                },
+            },
+        },
+    },
 });
 
 export default themeDark;
