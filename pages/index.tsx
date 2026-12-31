@@ -23,17 +23,16 @@ import { useAuthProvider } from '@/lib/auth-provider';
 const Home = () => {
   const { loggedUser, status } = useAuthProvider();
   const { pageNavigation, setPageNavigation, setAutoScrollContentSpeed } = useConfigurationState();
-  const [showSongs, setShowSongs] = React.useState(true);
   const swiperRef = React.useRef<SwiperRef>(null);
 
+  const showSongs = pageNavigation !== PageNavigation.PLAYLISTS;
+
   React.useEffect(() => {
-    const showSongs = !pageNavigation || pageNavigation === PageNavigation.SONGS ? true : false;
-    setShowSongs(showSongs);
     if (swiperRef?.current?.swiper) {
       const swiperIndex = showSongs ? 0 : 1;
       swiperRef.current.swiper.slideTo(swiperIndex);
     }
-  }, [pageNavigation]);
+  }, [showSongs]);
 
   const isBiggerResolution = useMediaQuery((theme: Theme) => theme.breakpoints.up('lg'));
 
@@ -44,7 +43,6 @@ const Home = () => {
   const onSwipeReachBeginning = () => () => {
     autoPageScrollDownStop();
     setAutoScrollContentSpeed(0);
-    setShowSongs(true);
     setPageNavigation(PageNavigation.SONGS);
     scrollToPageTop();
   }
@@ -52,7 +50,6 @@ const Home = () => {
   const onSwipeReachEnd = () => () => {
     autoPageScrollDownStop();
     setAutoScrollContentSpeed(0);
-    setShowSongs(false);
     setPageNavigation(PageNavigation.PLAYLISTS);
     scrollToPageTop();
   }

@@ -1,4 +1,3 @@
-import React from "react";
 import Container from '@mui/material/Container';
 import SongForm from '@/components/song-form';
 import LoadingSong from '@/components/edit-song-form/loading-song';
@@ -20,11 +19,13 @@ const EditSongPage = ({ songId }: { songId: number }) => {
 
     let songForm;
     if (song) {
-        songForm = <SongForm song={song} apiEndpoint="/api/edit-song" />;
+        songForm = <SongForm key={song.id} song={song} apiEndpoint="/api/edit-song" />;
     } else {
-        <Container className={styles.content_container}>
-            songForm = <span>{'Song not found or you have no access.'}</span>;
-        </Container>
+        songForm = (
+            <Container className={styles.content_container}>
+                <span>{'Song not found or you have no access.'}</span>
+            </Container>
+        );
     }
 
     return (

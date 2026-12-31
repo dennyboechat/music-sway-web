@@ -3,6 +3,9 @@ import NoSleep from 'nosleep.js';
 import Router from 'next/router';
 import { useSession } from 'next-auth/react';
 
+// Pages people can read without signing in.
+const PUBLIC_PAGES = ['/privacy'];
+
 interface User {
   user: {
     id?: string;
@@ -42,6 +45,9 @@ export const AuthProvider: React.FC = (props) => {
     if (status === 'unauthenticated') {
       if (noSleep.current) {
         noSleep.current.disable();
+      }
+      if (PUBLIC_PAGES.includes(Router.pathname)) {
+        return () => { };
       }
       // Keep the NextAuth error code, so the landing page can show why the sign-in failed.
       const error = new URLSearchParams(window.location.search).get('error');

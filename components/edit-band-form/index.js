@@ -13,7 +13,8 @@ import UserInvitationBand from './user-invitation-band';
 import styles from '@/styles/general.module.css';
 import { useAuthProvider } from '@/lib/auth-provider';
 import BandUserStatus from '@/lib/band-user-status';
-import { forEach, find } from 'lodash';
+import { isSameEmail } from '@/lib/utils';
+import { forEach } from 'lodash';
 
 const BandForm = () => {
     const { bands, isLoadingBands } = useBandsState();
@@ -25,21 +26,18 @@ const BandForm = () => {
     let bandsData;
     let invitationBandsData;
 
-    if (userInvitationBands) {
+    if (userInvitationBands && loggedUser) {
         const pendingInvitations = [];
         const otherInvitations = [];
         forEach(userInvitationBands, userInvitation => {
-            const currentUser = find(userInvitation.members, { invitationEmail: loggedUser.user.email });
+            const currentUser = userInvitation.members.find(member => isSameEmail(member.invitationEmail, loggedUser.user.email));
             const invitationComponent = (
-                <>
-                    <UserInvitationBand
-                        key={userInvitation.id}
-                        userInvitation={userInvitation}
-                    />
+                <React.Fragment key={userInvitation.id}>
+                    <UserInvitationBand userInvitation={userInvitation} />
                     <br />
-                </>
+                </React.Fragment>
             );
-            if (Number(currentUser.status) === BandUserStatus.PENDING.id) {
+            if (Number(currentUser?.status) === BandUserStatus.PENDING.id) {
                 pendingInvitations.push(invitationComponent);
             } else {
                 otherInvitations.push(invitationComponent);

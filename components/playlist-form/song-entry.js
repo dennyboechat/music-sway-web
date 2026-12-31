@@ -81,7 +81,7 @@ const PlaylistSongEntry = ({ playlistEntries, setPlaylistEntries, disabledButton
                                 key={entry.id}
                                 id={entry.id}
                                 className={styles.playlist_entry_toggle}
-                                onClick={onPlaylistItemClick({ buttonId: deleteButtonId })}
+                                onClick={() => onPlaylistItemClick({ buttonId: deleteButtonId })}
                             >
                                 <div>
                                     {foundSong.title}
@@ -165,7 +165,7 @@ const PlaylistSongEntry = ({ playlistEntries, setPlaylistEntries, disabledButton
                     <Typography variant="caption" gutterBottom color="textSecondary" sx={{
                         display: "block"
                     }}>
-                        {isBiggerResolution ? '(drag and drop the songs bellow)' : '(drop bellow)'}
+                        {isBiggerResolution ? '(drag and drop the songs below)' : '(drop below)'}
                     </Typography>
                 </div>
                 {entries &&

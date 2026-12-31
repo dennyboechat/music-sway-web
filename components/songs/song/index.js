@@ -228,7 +228,7 @@ const Song = ({ song, onSelectSong, disableSelectSong }) => {
     );
 
     const firstEntry = song.entries[0];
-    if (song.entries.length === 1 && (!firstEntry.title || firstEntry.title.trim.length)) {
+    if (song.entries.length === 1 && !firstEntry.title?.trim()) {
       cardContent = (
         <Accordion id={`${song.id}-0`} className="ms-accordion single-no-title-entry">
           <AccordionSummary

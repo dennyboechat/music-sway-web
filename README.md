@@ -57,8 +57,8 @@
 <ul>
     <li><a href="https://vercel.com/" target="_blank">Vercel</a></li>
     <li><a href="https://nextjs.org/" target="_blank">Next JS</a></li>
-    <li><a href="https://reactjs.org/" target="_blank">React JS 17.0.2</a></li>
-    <li><a href="https://www.apollographql.com/" target="_blank">Apollo Server Micro</a></li>
+    <li><a href="https://react.dev/" target="_blank">React JS</a></li>
+    <li><a href="https://www.apollographql.com/" target="_blank">Apollo Server</a></li>
     <li><a href="https://graphql.org/" target="_blank">GraphQL</a></li>
     <li><a href="https://mui.com/" target="_blank">Material UI</a></li>
     <li><a href="https://swr.vercel.app/" target="_blank">SWR</a></li>
@@ -71,6 +71,8 @@ To run this project, you will need to add the following environment variables to
 
 `GOOGLE_CLIENT_ID`  
 `GOOGLE_CLIENT_SECRET`  
+
+`POSTGRES_URL`  
 
 `NEXTAUTH_URL`  
 `NEXTAUTH_SECRET`  
@@ -102,8 +104,13 @@ Other Commands
 // Create db tables and populate basic data
 npm run migrate
 
-// Drop db tables
-npm run drop-tables
+// Drop db tables (deletes all data, so it asks for the database name)
+npm run drop-tables -- <database name>
+
+// Checks
+npm run lint
+npm run typecheck
+npm test
 ```
 
 ### :compass: Features Roadmap
@@ -127,7 +134,7 @@ npm run drop-tables
 ### :compass: Tech Roadmap
 
 * [ ] Refactor code for TypeScript.
-* [ ] Add unit tests.
+* [x] Add API and utils tests.
 * [ ] Add UI tests.
 * [ ] Implement Storybook for components.
 
