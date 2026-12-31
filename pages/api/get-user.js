@@ -36,7 +36,7 @@ const resolvers = {
                 
                 // Ensure all required fields have valid values
                 if (!data.id || !data.email) {
-                    throw new Error(`Missing required user data. id: ${data.id}, email: ${data.email}`);
+                    throw new Error('Missing required user data.');
                 }
                 
                 // Handle nullable name field - use empty string if null

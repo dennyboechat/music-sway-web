@@ -25,12 +25,15 @@ const resolvers = {
                 return null;
             }
 
+            // The tables have no cascading deletes, so remove the related rows in the same statement.
             await query(`
-                DELETE FROM 
-                    band
-                WHERE 
-                    id = $1 AND
-                    owner_id = $2
+                WITH removed AS (
+                    DELETE FROM band WHERE id = $1 AND owner_id = $2 RETURNING id
+                ),
+                removed_user_band AS (
+                    DELETE FROM user_band WHERE band_id IN (SELECT id FROM removed)
+                )
+                SELECT id FROM removed
                 `,
                 [
                     id,
