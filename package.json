@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.15.0"
   },
   "scripts": {
     "dev": "next dev",
@@ -55,5 +55,8 @@
     "jsdom": "^31.3.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@graphql-tools/utils": "^12.1.0"
   }
 }
