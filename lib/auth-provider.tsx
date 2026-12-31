@@ -17,6 +17,7 @@ interface AuthContextData {
   status: string | null;
   loggedUser: User | null;
   newUser: User | null;
+  userLoadFailed: boolean;
 }
 
 const AuthContext = createContext<AuthContextData>({
@@ -24,12 +25,14 @@ const AuthContext = createContext<AuthContextData>({
   status: null,
   loggedUser: null,
   newUser: null,
+  userLoadFailed: false,
 });
 
 export const AuthProvider: React.FC = (props) => {
   const { data: session, status } = useSession();
   const [loggedUser, setLoggedUser] = useState<User | null>(null);
   const [newUser, setNewUser] = useState<User | null>(null);
+  const [userLoadFailed, setUserLoadFailed] = useState(false);
   const noSleep = useRef<NoSleep | null>(null);
 
   useEffect(() => {
@@ -40,7 +43,9 @@ export const AuthProvider: React.FC = (props) => {
       if (noSleep.current) {
         noSleep.current.disable();
       }
-      Router.push('/');
+      // Keep the NextAuth error code, so the landing page can show why the sign-in failed.
+      const error = new URLSearchParams(window.location.search).get('error');
+      Router.push(error ? { pathname: '/', query: { error } } : '/');
       return () => { };
     }
     if (!noSleep.current) {
@@ -85,14 +90,18 @@ export const AuthProvider: React.FC = (props) => {
           if (res.errors) {
             throw new Error(res.errors[0]?.message);
           }
+          setUserLoadFailed(false);
           setCurrentUser(res.data);
         })
-        .catch((error) => console.error('Error loading user:', error));
+        .catch((error) => {
+          console.error('Error loading user:', error);
+          setUserLoadFailed(true);
+        });
     }
   }, [session, status]);
 
   return (
-    <AuthContext.Provider value={{ session, loggedUser, newUser, status }} {...props} />
+    <AuthContext.Provider value={{ session, loggedUser, newUser, status, userLoadFailed }} {...props} />
   );
 };
 
