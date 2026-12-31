@@ -12,12 +12,12 @@ import MsLogo from '@/components/ms-logo';
 import DrawerMenu from '@/components/drawer-menu';
 import { UserAvatar } from '@/components/user/user-avatar';
 import Button from '@mui/material/Button';
+import GoogleIcon from '@mui/icons-material/Google';
 import Logout from '@mui/icons-material/Logout';
 import styles from '@/styles/general.module.css';
 import { signIn, signOut } from 'next-auth/react';
 import { useConfigurationState } from '@/lib/configuration-store';
 import { useAuthProvider } from '@/lib/auth-provider';
-import Image from 'next/image';
 
 const HeaderPanel = ({ children, showSignInButton = true }: { children?: React.JSX.Element, showSignInButton?: boolean }) => {
     const { loggedUser, status } = useAuthProvider();
@@ -57,9 +57,9 @@ const HeaderPanel = ({ children, showSignInButton = true }: { children?: React.J
         }
     };
 
-    const signInWithSpotify = () => {
+    const signInWithGoogle = () => {
         setSignInProgress(true);
-        signIn('spotify', { callbackUrl: '/' });
+        signIn('google', { callbackUrl: '/' });
     }
 
     let userData;
@@ -133,22 +133,15 @@ const HeaderPanel = ({ children, showSignInButton = true }: { children?: React.J
                 >
                     <Button
                         id="signInButton"
-                        onClick={signInWithSpotify}
+                        onClick={signInWithGoogle}
                         variant="outlined"
                         disabled={signInProgress}
-                        startIcon={
-                            <Image
-                                src="/spotify_logo.png"
-                                height={20}
-                                width={20}
-                                alt=""
-                            />
-                        }
+                        startIcon={<GoogleIcon />}
                     >
-                        {signInProgress ? ' Sign in ...' : 'Sign in with Spotify'}
+                        {signInProgress ? ' Sign in ...' : 'Sign in with Google'}
                     </Button>
                     <ListItemText
-                        secondary="You need SPOTIFY account to log in."
+                        secondary="You need a GOOGLE account to log in."
                         className={styles.general_header_user_menu_sing_in_text}
                     />
                 </Popover>

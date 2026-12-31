@@ -45,7 +45,7 @@
 - Hands free: auto scroll songs, split screens, enlarge/reduce font.
 - Display always visible (screen never locks).
 - Keep songs and playlists private, share them publicly or with your band(s).
-- Authentication performed via Spotify. We store no password!
+- Authentication performed via Google. We store no password!
 - Totally responsive: great in mobiles, tablets and laptops.
 
 <img src="https://user-images.githubusercontent.com/12437153/186416472-d23c9be6-2e58-4e54-abb7-1a00d44ffcd1.jpg" alt="" width="400" height="auto" />
@@ -69,8 +69,8 @@
 
 To run this project, you will need to add the following environment variables to your .env file
 
-`SPOTIFY_CLIENT_ID`  
-`SPOTIFY_CLIENT_SECRET`  
+`GOOGLE_CLIENT_ID`  
+`GOOGLE_CLIENT_SECRET`  
 
 `NEXTAUTH_URL`  
 `NEXTAUTH_SECRET`  
@@ -140,7 +140,7 @@ Distributed under the <a href="https://github.com/dennyboechat/music-sway-web/bl
 ### :gem: Acknowledgements
 
 <ul>
-    <li><a href="https://developer.spotify.com/documentation/general/guides/authorization/" target="_blank">Spotify Authorization</a></li>
+    <li><a href="https://developers.google.com/identity/protocols/oauth2" target="_blank">Google Authorization</a></li>
     <li><a href="https://github.com/SortableJS/react-sortablejs/" target="_blank">react-sortablejs</a></li>
     <li><a href="https://github.com/richtr/NoSleep.js/" target="_blank">NoSleep.js</a></li>
     <li><a href="https://github.com/motdotla/dotenv/" target="_blank">DotEnv</a></li>

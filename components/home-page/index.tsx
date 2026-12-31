@@ -2,8 +2,8 @@ import Typography from '@mui/material/Typography';
 import Header from '@/components/header';
 import HeaderPanel from '@/components/header/header-panel';
 import Button from '@mui/material/Button';
+import GoogleIcon from '@mui/icons-material/Google';
 import Alert from '@mui/material/Alert';
-import Image from 'next/image';
 import { useRouter } from 'next/router';
 import { signIn } from 'next-auth/react';
 import { useAuthProvider } from '@/lib/auth-provider';
@@ -19,7 +19,7 @@ const useSignInError = (): string | null => {
     if (query.error && status === 'unauthenticated') {
         // Only show codes that look like NextAuth ones, never arbitrary text from the URL.
         const code = /^[A-Za-z]{1,40}$/.test(String(query.error)) ? ` (${query.error})` : '';
-        return `Sign in with Spotify failed. Please try again.${code}`;
+        return `Sign in with Google failed. Please try again.${code}`;
     }
     return null;
 };
@@ -44,16 +44,9 @@ const HomePage = () => {
                     </ul>
                     <Button
                         id={'startNowButton'}
-                        onClick={() => { signIn('spotify', { callbackUrl: '/' }) }}
+                        onClick={() => { signIn('google', { callbackUrl: '/' }) }}
                         variant="outlined"
-                        startIcon={
-                            <Image
-                                src="/spotify_logo.png"
-                                height={20}
-                                width={20}
-                                alt=""
-                            />
-                        }
+                        startIcon={<GoogleIcon />}
                     >
                         {'Start Now'}
                     </Button>
