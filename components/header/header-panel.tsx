@@ -59,7 +59,7 @@ const HeaderPanel = ({ children, showSignInButton = true }: { children?: React.J
 
     const signInWithSpotify = () => {
         setSignInProgress(true);
-        signIn('spotify');
+        signIn('spotify', { callbackUrl: '/' });
     }
 
     let userData;
