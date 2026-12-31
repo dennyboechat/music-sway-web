@@ -5,26 +5,27 @@ import Tooltip from '@mui/material/Tooltip';
 import BandUserStatus, { getBandUserStatusById } from '@/lib/band-user-status';
 
 const UserInvitationStatus = ({ member }) => {
-    let memberStatus = getBandUserStatusById(member.status);
+    const memberStatus = getBandUserStatusById(member.status);
 
     if (!memberStatus) {
         return null;
     }
     
+    let icon;
     switch (memberStatus.name) {
         case BandUserStatus.APPROVED.name:
-            memberStatus.icon = <ThumbUpOffAltIcon />;
+            icon = <ThumbUpOffAltIcon />;
             break;
         case BandUserStatus.DENIED.name:
-            memberStatus.icon = <ThumbDownOffAltIcon />;
+            icon = <ThumbDownOffAltIcon />;
             break;
         case BandUserStatus.PENDING.name:
-            memberStatus.icon = <TimerIcon />;
+            icon = <TimerIcon />;
             break;
     }
     return (
         <Tooltip title={memberStatus.label}>
-            {memberStatus.icon}
+            {icon}
         </Tooltip>
     );
 };

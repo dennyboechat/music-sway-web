@@ -17,7 +17,7 @@ import { useSWRConfig } from 'swr';
 import { useMessageState } from '@/lib/message-store';
 import { useAuthProvider } from '@/lib/auth-provider';
 import styles from '@/styles/general.module.css';
-import { find } from 'lodash';
+import { isSameEmail } from '@/lib/utils';
 
 const UserInvitationBand = ({ userInvitation }) => {
     const [changingStatus, setChangingStatus] = React.useState(false);
@@ -42,7 +42,10 @@ const UserInvitationBand = ({ userInvitation }) => {
             const graphQLClient = createGraphQLClient('/api/edit-user-invitation-band');
             await graphQLClient.request(updateUserInvitationBand, variables);
         } catch (error) {
-            throw Error(error);
+            console.error(error);
+            setAlertMessage({ message: `${userInvitation.name} status could not be changed. Please try again.`, severity: 'error' });
+            setChangingStatus(false);
+            return;
         }
         mutate(userInvitationBandsQuery);
         mutate(bandsSongsQuery);
@@ -75,9 +78,9 @@ const UserInvitationBand = ({ userInvitation }) => {
         </>
     );
 
-    const currentUser = find(userInvitation.members, { invitationEmail: loggedUser.user.email });
-    const isConfirmedStatus = Number(currentUser.status) === BandUserStatus.APPROVED.id;
-    const isPendingStatus = Number(currentUser.status) === BandUserStatus.PENDING.id;
+    const currentUser = userInvitation.members.find(member => isSameEmail(member.invitationEmail, loggedUser?.user.email));
+    const isConfirmedStatus = Number(currentUser?.status) === BandUserStatus.APPROVED.id;
+    const isPendingStatus = Number(currentUser?.status) === BandUserStatus.PENDING.id;
     const bandNameAndOwner = (
         <>
             <span className={styles.band_details_invitation_name}>

@@ -26,5 +26,8 @@ npm-debug.log*
 .env.test.local
 .env.production.local
 
+# typescript
+*.tsbuildinfo
+
 # vercel
 .vercel

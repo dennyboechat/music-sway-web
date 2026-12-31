@@ -20,13 +20,14 @@ import { useSongsState } from '@/lib/songs-store';
 import { useMessageState } from '@/lib/message-store';
 import styles from '@/styles/general.module.css';
 import { v4 } from 'uuid';
-import { uniqBy, map, without, pick, forEach, filter, cloneDeep, orderBy } from 'lodash';
+import { uniqBy, map, without, pick, orderBy } from 'lodash';
 import { getNewSongEntry, validateSong } from '@/lib/utils';
 import Restriction, { getRestrictionByName } from '@/lib/restriction';
 import { createSong, updateSong, deleteSong } from '@/graphQl/mutations';
 import { createGraphQLClient } from '@/lib/graphql-client';
 import { useSWRConfig } from 'swr';
-import { songsQuery } from '@/graphQl/queries';
+import { songsQuery, playlistsQuery } from '@/graphQl/queries';
+import { getSongKey } from '@/lib/swr-hooks';
 import { Song, SongArtist, SongCategory, SongEntry } from '@/components/types/SongProps';
 
 const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) => {
@@ -36,7 +37,7 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
     const [songCategory, setSongCategory] = React.useState(song?.category);
     const [songObservation, setSongObservation] = React.useState(song?.observation);
     const [songRestrictionId, setSongRestrictionId] = React.useState(song?.restrictionId);
-    const [songEntries, setSongEntries] = React.useState(song.entries || []);
+    const [songEntries, setSongEntries] = React.useState<SongEntry[]>(() => (song?.entries || []).map(entry => ({ ...entry, uuid: entry.uuid || v4() })));
     const [saving, setSaving] = React.useState(false);
     const [savingAndAddingNew, setSavingAndAddingNew] = React.useState(false);
     const [deleting, setDeleting] = React.useState(false);
@@ -51,12 +52,11 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
         return null;
     }
 
-    if (songEntries && songEntries.length) {
-        forEach(songEntries, songEntry => {
-            if (!songEntry.uuid) {
-                songEntry.uuid = v4();
-            }
-        });
+    // The form starts from the cached song, so an outdated one must not be there the next time it opens.
+    const forgetCachedSong = () => {
+        if (song.id) {
+            mutate(getSongKey(song.id), undefined, { revalidate: true });
+        }
     }
 
     const addEntry = () => {
@@ -97,14 +97,20 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
             const graphQLClient = createGraphQLClient(apiEndpoint);
             await graphQLClient.request(song.id ? updateSong : createSong, variables);
         } catch (error) {
-            console.error(JSON.stringify(error, undefined, 2));
+            console.error(error);
+            // Stay in the form, so that nothing the user typed is lost.
+            setAlertMessage({ message: `${songTitle} could not be saved. Please try again.`, severity: 'error' });
+            setSaving(false);
+            setSavingAndAddingNew(false);
+            return;
         }
 
         mutate(songsQuery);
+        mutate(playlistsQuery);
         setAlertMessage({ message: `${songTitle} was saved.`, severity: 'success' });
 
         if (addsNew) {
-            Router.push('/song/new');
+            await Router.push('/song/new');
 
             setSongTitle('');
             setSongArtist('');
@@ -115,9 +121,10 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
 
             setSavingAndAddingNew(false);
         } else {
-            Router.push('/');
+            await Router.push('/');
             setSaving(false);
         }
+        forgetCachedSong();
     };
 
     const onDelete = () => {
@@ -133,11 +140,16 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
         try {
             const graphQLClient = createGraphQLClient('/api/delete-song');
             await graphQLClient.request(deleteSong, { id: song.id });
-        } catch (error: any) {
-            throw Error(error);
+        } catch (error) {
+            console.error(error);
+            setAlertMessage({ message: `${songTitle} could not be deleted. Please try again.`, severity: 'error' });
+            setDeleting(false);
+            return;
         }
         mutate(songsQuery);
-        Router.push('/');
+        mutate(playlistsQuery);
+        await Router.push('/');
+        forgetCachedSong();
         setAlertMessage({ message: `${songTitle} is gone forever.`, severity: 'success' });
         setDeleting(false);
     };
@@ -147,17 +159,12 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
         Router.push('/');
     }
 
-    const onSongEntryValueChanged = ({ field, value, entry }: { field: string, value: string, entry: SongEntry }): {} => {
-        let entriesCopy = cloneDeep(songEntries);
-        entriesCopy = entriesCopy.map(obj => obj.uuid === entry.uuid ? { ...obj, [field]: value } : obj);
-        setSongEntries(entriesCopy);
-        return entriesCopy;
+    const onSongEntryValueChanged = ({ field, value, entry }: { field: string, value: string, entry: SongEntry }) => {
+        setSongEntries(entries => entries.map(obj => obj.uuid === entry.uuid ? { ...obj, [field]: value } : obj));
     };
 
     const onRemoveSongEntry = ({ entry }: { entry: SongEntry }) => {
-        let entriesCopy = cloneDeep(songEntries);
-        entriesCopy = filter(entriesCopy, e => { return e.uuid !== entry.uuid });
-        setSongEntries(entriesCopy);
+        setSongEntries(entries => entries.filter(e => e.uuid !== entry.uuid));
     };
 
     let artists: (null | undefined | SongArtist)[] = [];
@@ -250,7 +257,7 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
                         <TextField
                             id="songTitle"
                             label="Song Title"
-                            value={songTitle}
+                            value={songTitle || ''}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSongTitle(e.target.value)}
                             required
                             fullWidth
@@ -341,7 +348,7 @@ const SongForm = ({ song, apiEndpoint }: { song: Song, apiEndpoint: string }) =>
                     <TextField
                         id="songObservation"
                         label="Observation"
-                        value={songObservation}
+                        value={songObservation || ''}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSongObservation(e.target.value)}
                         fullWidth
                         multiline

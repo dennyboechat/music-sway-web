@@ -1,7 +1,7 @@
 import { v4 } from 'uuid';
 import Restriction from '@/lib/restriction';
-import { orderBy, forEach } from 'lodash';
-import type { NewSongEntry, NewSong, Song, NewPlaylist, User, Context, Query } from '../types';
+import { orderBy } from 'lodash';
+import type { NewSongEntry, NewSong, Song, NewPlaylist } from '../types';
 
 let scroll: ReturnType<typeof setInterval>;
 
@@ -42,7 +42,7 @@ export const getNewPlaylist = (): NewPlaylist => {
 
 export const validateSong = ({ songTitle, songRestrictionId }: { songTitle: string, songRestrictionId: number }): string[] => {
     const invalidMessages = [];
-    if (!songTitle || songTitle.trim.length) {
+    if (!songTitle?.trim()) {
         invalidMessages.push('Title');
     }
     if (!songRestrictionId) {
@@ -53,7 +53,7 @@ export const validateSong = ({ songTitle, songRestrictionId }: { songTitle: stri
 
 export const validatePlaylist = ({ playlistName, playlistRestrictionId }: { playlistName: string, playlistRestrictionId?: number }): string[] => {
     const invalidMessages = [];
-    if (!playlistName || playlistName.trim.length) {
+    if (!playlistName?.trim()) {
         invalidMessages.push('Playlist Name');
     }
     if (!playlistRestrictionId) {
@@ -64,7 +64,7 @@ export const validatePlaylist = ({ playlistName, playlistRestrictionId }: { play
 
 export const validateBand = ({ bandName }: { bandName: string }): string[] => {
     const invalidMessages = [];
-    if (!bandName || bandName.trim.length) {
+    if (!bandName?.trim()) {
         invalidMessages.push('Band Name');
     }
     return invalidMessages;
@@ -78,7 +78,7 @@ export const validateUser = ({ userName }: { userName: string }): string[] => {
     return invalidMessages;
 }
 
-export const getParsedCharacterText = ({ text }: { text: string }): string => {
+export const getParsedCharacterText = ({ text }: { text?: string | null }): string => {
     if (text) {
         return text.toLowerCase()
             .replace(/[àáâãäå]/g, 'a')
@@ -112,46 +112,53 @@ export const autoPageScrollDownStop = (): void => {
     clearInterval(scroll);
 }
 
-export const filterSongs = ({ songs, songsFilterValue }: { songs: Song[], songsFilterValue: string }): Song[] => {
-    let sortedSongs: Song[] = [];
-    if (songs && songs.length) {
-        if (songsFilterValue && songsFilterValue.length) {
-            forEach(songs, song => {
-                if (getParsedCharacterText({ text: song.title }).startsWith(songsFilterValue.toLowerCase())) {
-                    song.filterOrder = 1;
-                    sortedSongs.push(song);
-                } else if (getParsedCharacterText({ text: song.title }).includes(songsFilterValue.toLowerCase())) {
-                    song.filterOrder = 2;
-                    sortedSongs.push(song);
-                } else if (getParsedCharacterText({ text: song.artist }).includes(songsFilterValue.toLowerCase())) {
-                    song.filterOrder = 3;
-                    sortedSongs.push(song);
-                } else if (getParsedCharacterText({ text: song.category }).includes(songsFilterValue.toLowerCase())) {
-                    song.filterOrder = 4;
-                    sortedSongs.push(song);
-                } else if (getParsedCharacterText({ text: song.observation }).includes(songsFilterValue.toLowerCase())) {
-                    song.filterOrder = 5;
-                    sortedSongs.push(song);
-                } else if (song.entries && song.entries.some(entry => (getParsedCharacterText({ text: entry.title }).includes(songsFilterValue.toLowerCase())))) {
-                    song.filterOrder = 6;
-                    sortedSongs.push(song);
-                } else if (song.entries && song.entries.some(entry => (getParsedCharacterText({ text: entry.content }).includes(songsFilterValue.toLowerCase())))) {
-                    song.filterOrder = 7;
-                    sortedSongs.push(song);
-                }
-            });
-            sortedSongs = orderBy(sortedSongs, ['filterOrder']);
-        } else {
-            sortedSongs = songs;
-        }
+// The editor stores accents as entities ("&ccedil;"), so read the text the way it is displayed.
+const getHtmlText = (html?: string | null): string => {
+    if (!html) {
+        return '';
     }
-    return sortedSongs;
+    // Keeps words of different lines apart, but not the parts of a word that is formatted half way.
+    const spacedHtml = html.replace(/<(?=\/?(?:p|div|br|hr|h[1-6]|ul|ol|li|blockquote)\b)/gi, ' <');
+    const text = new DOMParser().parseFromString(spacedHtml, 'text/html').body.textContent ?? '';
+    return text.replace(/\s+/g, ' ');
+}
+
+// Position in the results, from the best match to the worst. Null when the song does not match.
+const getFilterOrder = (song: Song, filterText: string): number | null => {
+    const matches = (text?: string | null) => getParsedCharacterText({ text }).includes(filterText);
+
+    if (getParsedCharacterText({ text: song.title }).startsWith(filterText)) return 1;
+    if (matches(song.title)) return 2;
+    if (matches(song.artist)) return 3;
+    if (matches(song.category)) return 4;
+    if (matches(song.observation)) return 5;
+    if (song.entries?.some(entry => matches(entry.title))) return 6;
+    if (song.entries?.some(entry => matches(getHtmlText(entry.content)))) return 7;
+    return null;
+}
+
+export const filterSongs = ({ songs, songsFilterValue }: { songs?: Song[] | null, songsFilterValue?: string }): Song[] => {
+    if (!songs) {
+        return [];
+    }
+    const filterText = getParsedCharacterText({ text: songsFilterValue });
+    if (!filterText) {
+        return songs;
+    }
+    const matchingSongs = songs
+        .map(song => ({ song, order: getFilterOrder(song, filterText) }))
+        .filter(({ order }) => order !== null);
+    return orderBy(matchingSongs, ['order']).map(({ song }) => song);
+}
+
+export const isSameEmail = (email?: string | null, otherEmail?: string | null): boolean => {
+    return !!email && !!otherEmail && email.trim().toLowerCase() === otherEmail.trim().toLowerCase();
 }
 
 export const validateEmail = ({ email }: { email: string }): string | null => {
     if (email && email.trim().length) {
         const regexExp = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/gi;
-        if (!regexExp.test(email)) {
+        if (!regexExp.test(email.trim())) {
             return `Email ${email} is invalid.`;
         }
     }
@@ -166,28 +173,4 @@ export const focusLastElement = ({ rootElemRef, elementRef }: { rootElemRef: str
             foundElements[foundElements.length - 1].focus();
         }
     }
-}
-
-export const getUserByEmail = async ({ context, query }: { context: Context, query: Query }): Promise<User | null> => {
-    if (!context || !context.session || !context.session.user) {
-        console.error('User not authenticate.');
-        return null;
-    }
-
-    const userResult = await query(`
-        SELECT 
-          id,
-          email 
-        FROM 
-          "user" 
-        WHERE 
-          email = $1
-      `, [context.session.user.email]
-    );
-
-    if (!userResult || !userResult.length) {
-        console.error('User not authenticate.');
-        return null;
-    }
-    return userResult[0];
 }

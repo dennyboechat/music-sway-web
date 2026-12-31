@@ -8,7 +8,7 @@ import { RichTextEditor } from '@/components/rich-text-editor';
 import ConfirmButtonGroup from '@/components/confirm-buttons/confirmButtonGroup';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useSongsState } from '@/lib/songs-store';
-import { uniq, map, forEach, without, orderBy } from 'lodash';
+import { uniq, map, flatMap, without, orderBy } from 'lodash';
 import styles from '@/styles/general.module.css';
 import { SongEntry, SongEntryTitle } from '@/components/types/SongProps';
 import classnames from 'classnames';
@@ -21,7 +21,7 @@ const SongEntryForm = ({
 }:
     {
         entry: SongEntry,
-        onValueChanged: ({ field, value, entry }: { field: string, value: string, entry: SongEntry }) => {},
+        onValueChanged: ({ field, value, entry }: { field: string, value: string, entry: SongEntry }) => void,
         onRemoveSong: ({ entry }: { entry: SongEntry }) => void,
         disabledButtons: boolean
     }) => {
@@ -32,9 +32,7 @@ const SongEntryForm = ({
 
     let entryTitles: (null | undefined | SongEntryTitle)[] = [];
     if (songs && songs.length) {
-        forEach(songs, s => {
-            entryTitles = map(s.entries, e => { return e.title; });
-        })
+        entryTitles = flatMap(songs, s => map(s.entries, e => { return e.title; }));
         entryTitles = uniq(without(entryTitles, null, undefined, ''));
         entryTitles = orderBy(entryTitles);
     }
@@ -101,7 +99,7 @@ const SongEntryForm = ({
                         id="entryTitleAutoComplete"
                         freeSolo
                         options={entryTitles}
-                        inputValue={entry.title}
+                        inputValue={entry.title || ''}
                         onInputChange={(e: React.SyntheticEvent, value: string) => onValueChanged({ field: 'title', value, entry })}
                         fullWidth
                         className="default_bottom_margin"

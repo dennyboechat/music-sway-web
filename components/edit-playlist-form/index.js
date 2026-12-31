@@ -29,7 +29,7 @@ const EditPlaylistPage = ({ playlistId }) => {
                 entry.songId = entry.song.id;
             });
         }
-        playlistForm = <PlaylistForm playlist={playlistCopy} apiEndpoint="/api/edit-playlist" />;
+        playlistForm = <PlaylistForm key={playlist.id} playlist={playlistCopy} apiEndpoint="/api/edit-playlist" />;
     }
 
     return (

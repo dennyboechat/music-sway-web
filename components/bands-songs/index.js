@@ -43,7 +43,10 @@ const BandsSongs = () => {
             const graphQLClient = createGraphQLClient('/api/copy-songs');
             await graphQLClient.request(copySongs, { ids: songsIds });
         } catch (error) {
-            throw Error(error);
+            console.error(error);
+            setAlertMessage({ message: 'The songs could not be copied. Please try again.', severity: 'error' });
+            setIsCopying(false);
+            return;
         }
         mutate(songsQuery);
         Router.push('/');
@@ -74,15 +77,15 @@ const BandsSongs = () => {
                 setSelectedSongs(selectedSongsCopy);
             }
             let sortedSongs = filterSongs({ songs: bandsSongs, songsFilterValue });
-            sortedSongs = orderBy(sortedSongs, ['ownerName']);
+            sortedSongs = orderBy(sortedSongs, ['ownerName', 'ownerId']);
             songsList = [];
             let owner;
             forEach(sortedSongs, song => {
-                if (owner != song.ownerName) {
+                if (owner !== song.ownerId) {
                     songsList.push(
-                        <h4>{song.ownerName}</h4>
+                        <h4 key={`owner_${song.ownerId}`}>{song.ownerName}</h4>
                     );
-                    owner = song.ownerName;
+                    owner = song.ownerId;
                 }
                 songsList.push(
                     <div key={song.id}>

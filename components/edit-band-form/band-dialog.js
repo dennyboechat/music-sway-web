@@ -18,7 +18,7 @@ import { validateBand, validateEmail, focusLastElement } from '@/lib/utils';
 import { createGraphQLClient } from '@/lib/graphql-client';
 import { useSWRConfig } from 'swr';
 import { createBand, updateBand } from '@/graphQl/mutations';
-import { bandsQuery } from '@/graphQl/queries';
+import { bandsQuery, bandsSongsQuery, playlistsQuery } from '@/graphQl/queries';
 import { v4 } from 'uuid';
 import { cloneDeep, find, forEach, pick, remove, uniqBy } from 'lodash';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -31,19 +31,11 @@ const getNewInvitationEmail = () => {
     };
 };
 
-const usePrevious = (value) => {
-    const ref = React.useRef();
-    React.useEffect(() => {
-        ref.current = value;
-    }, [value]);
-    return ref.current;
-}
-
 const BandDialog = ({ band, dialogShown, onDialogClose }) => {
     const { setAlertMessage } = useMessageState();
     const [bandName, setBandName] = React.useState();
     const [invitations, setInvitations] = React.useState([getNewInvitationEmail()]);
-    const prevInvitations = usePrevious(invitations);
+    const invitationsCount = React.useRef(invitations.length);
     const [hasBandNameErrors, setHasBandNameErrors] = React.useState(false);
     const [invitationErrors, setInvitationErrors] = React.useState();
     const [saving, setSaving] = React.useState(false);
@@ -73,10 +65,11 @@ const BandDialog = ({ band, dialogShown, onDialogClose }) => {
     }, [dialogShown, band]);
 
     React.useEffect(() => {
-        if (prevInvitations && invitations && prevInvitations.length < invitations.length) {
+        if (invitationsCount.current < invitations.length) {
             focusLastElement({ rootElemRef: 'div.MuiDialog-container', elementRef: 'input' });
         }
-    }, [invitations, prevInvitations]);
+        invitationsCount.current = invitations.length;
+    }, [invitations]);
 
     const onChangeInvitationEmail = ({ invitation, invitationEmail }) => {
         const invitationsClone = cloneDeep(invitations);
@@ -141,9 +134,15 @@ const BandDialog = ({ band, dialogShown, onDialogClose }) => {
             await graphQLClient.request(isUpdate ? updateBand : createBand, variables);
         } catch (error) {
             console.error(error);
+            // Keep the dialog open, so that nothing the user typed is lost.
+            setAlertMessage({ message: `${bandName} could not be saved. Please try again.`, severity: 'error' });
+            setSaving(false);
+            return;
         }
 
         mutate(bandsQuery);
+        mutate(bandsSongsQuery);
+        mutate(playlistsQuery);
         onClose();
         setAlertMessage({ message: `${bandName} was saved.`, severity: 'success' });
         setSaving(false);
@@ -280,7 +279,7 @@ const BandDialog = ({ band, dialogShown, onDialogClose }) => {
                 <Button
                     id="cancelBandButton"
                     onClick={onClose}
-                    icon={<HighlightOffIcon />}
+                    startIcon={<HighlightOffIcon />}
                     disabled={saving}
                 >
                     {'Cancel'}
@@ -288,7 +287,7 @@ const BandDialog = ({ band, dialogShown, onDialogClose }) => {
                 <Button
                     id="saveBandButton"
                     onClick={onSaveBand()}
-                    icon={<SaveIcon />}
+                    startIcon={<SaveIcon />}
                     disabled={saving}
                 >
                     {'Save'}

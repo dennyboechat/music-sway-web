@@ -22,6 +22,7 @@ import { createPlaylist, updatePlaylist, deletePlaylist } from '@/graphQl/mutati
 import { createGraphQLClient } from '@/lib/graphql-client';
 import { useSWRConfig } from 'swr';
 import { playlistsQuery } from '@/graphQl/queries';
+import { getPlaylistKey } from '@/lib/swr-hooks';
 import { useConfigurationState } from '@/lib/configuration-store';
 import { PageNavigation } from '@/lib/page-navigation';
 import type { Playlist, PlaylistEntry } from '@/components/types/PlaylistProps';
@@ -30,7 +31,7 @@ const PlaylistForm = ({ playlist, apiEndpoint }: { playlist: Playlist, apiEndpoi
     const [playlistName, setPlaylistName] = React.useState(playlist?.name);
     const [playlistObservation, setPlaylistObservation] = React.useState(playlist?.observation);
     const [playlistRestrictionId, setPlaylistRestrictionId] = React.useState(playlist?.restrictionId);
-    const [playlistEntries, setPlaylistEntries] = React.useState<PlaylistEntry[]>(playlist.entries || []);
+    const [playlistEntries, setPlaylistEntries] = React.useState<PlaylistEntry[]>(playlist?.entries || []);
     const [saving, setSaving] = React.useState(false);
     const [savingAndAddingNew, setSavingAndAddingNew] = React.useState(false);
     const [deleting, setDeleting] = React.useState(false);
@@ -48,7 +49,14 @@ const PlaylistForm = ({ playlist, apiEndpoint }: { playlist: Playlist, apiEndpoi
 
     const backToMainPage = () => {
         setPageNavigation(PageNavigation.PLAYLISTS);
-        Router.push('/');
+        return Router.push('/');
+    }
+
+    // The form starts from the cached playlist, so an outdated one must not be there the next time it opens.
+    const forgetCachedPlaylist = () => {
+        if (playlist.id) {
+            mutate(getPlaylistKey(playlist.id), undefined, { revalidate: true });
+        }
     }
 
     const onSave = ({ addsNew }: { addsNew: boolean }) => async () => {
@@ -96,13 +104,18 @@ const PlaylistForm = ({ playlist, apiEndpoint }: { playlist: Playlist, apiEndpoi
             }
         } catch (error) {
             console.error(error);
+            // Stay in the form, so that nothing the user typed is lost.
+            setAlertMessage({ message: `${playlistName} could not be saved. Please try again.`, severity: 'error' });
+            setSaving(false);
+            setSavingAndAddingNew(false);
+            return;
         }
 
         mutate(playlistsQuery);
         setAlertMessage({ message: `${playlistName} was saved.`, severity: 'success' });
 
         if (addsNew) {
-            Router.push('/playlist/new');
+            await Router.push('/playlist/new');
 
             setPlaylistName('');
             setPlaylistObservation('');
@@ -111,9 +124,10 @@ const PlaylistForm = ({ playlist, apiEndpoint }: { playlist: Playlist, apiEndpoi
 
             setSavingAndAddingNew(false);
         } else {
-            backToMainPage();
+            await backToMainPage();
             setSaving(false);
         }
+        forgetCachedPlaylist();
     };
 
     const onDelete = () => {
@@ -129,11 +143,15 @@ const PlaylistForm = ({ playlist, apiEndpoint }: { playlist: Playlist, apiEndpoi
         try {
             const graphQLClient = createGraphQLClient('/api/delete-playlist');
             await graphQLClient.request(deletePlaylist, { id: playlist.id });
-        } catch (error: any) {
-            throw Error(error);
+        } catch (error) {
+            console.error(error);
+            setAlertMessage({ message: `${playlistName} could not be deleted. Please try again.`, severity: 'error' });
+            setDeleting(false);
+            return;
         }
         mutate(playlistsQuery);
-        backToMainPage();
+        await backToMainPage();
+        forgetCachedPlaylist();
         setAlertMessage({ message: `${playlistName} is gone forever.`, severity: 'success' });
         setDeleting(false);
     };

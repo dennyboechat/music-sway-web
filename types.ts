@@ -23,7 +23,6 @@ export type Song = {
     observation: string,
     entries: NewSongEntry[],
     restrictionId: number,
-    filterOrder?: number, 
 }
 
 export type NewPlaylistEntry = {
@@ -36,29 +35,6 @@ export type NewPlaylist = {
     observation: string,
     restrictionId: number,
     entries: NewPlaylistEntry[],
-}
-
-export type User = {
-    id: number,
-    email: string,
-}
-
-export type SessionUser = {
-    name: string,
-    email: string,
-    image: string,
-}
-
-export type Session = {
-    user: SessionUser,
-}
-
-export type Context = {
-    session: Session,
-}
-
-export interface Query {
-    (q: string, values: string[]): any;
 }
 
 export interface BandUserStatus {

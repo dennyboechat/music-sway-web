@@ -66,7 +66,12 @@ const RestrictionSelection = ({
             color="primary"
             value={restrictionName}
             exclusive
-            onChange={(e: React.MouseEvent<HTMLElement>, value: string) => onChange(value)}
+            onChange={(e: React.MouseEvent<HTMLElement>, value: string | null) => {
+                // Null means that the selected option was clicked again: keep it.
+                if (value) {
+                    onChange(value);
+                }
+            }}
         >
             {restrictions}
         </ToggleButtonGroup>

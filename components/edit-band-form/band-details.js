@@ -12,7 +12,7 @@ import AccordionDetails from '@mui/material/AccordionDetails';
 import Typography from '@mui/material/Typography';
 import { useSWRConfig } from 'swr';
 import { createGraphQLClient } from '@/lib/graphql-client';
-import { bandsQuery } from '@/graphQl/queries';
+import { bandsQuery, bandsSongsQuery, playlistsQuery } from '@/graphQl/queries';
 import { deleteBand } from '@/graphQl/mutations';
 import { useMessageState } from '@/lib/message-store';
 import styles from '@/styles/general.module.css';
@@ -41,9 +41,14 @@ const BandDetails = ({ band, onEditBand }) => {
             const graphQLClient = createGraphQLClient('/api/delete-band');
             await graphQLClient.request(deleteBand, { id: band.id });
         } catch (error) {
-            throw Error(error);
+            console.error(error);
+            setAlertMessage({ message: `${band.name} could not be deleted. Please try again.`, severity: 'error' });
+            setDeleting(false);
+            return;
         }
         mutate(bandsQuery);
+        mutate(bandsSongsQuery);
+        mutate(playlistsQuery);
         setAlertMessage({ message: `${band.name} is gone forever.`, severity: 'success' });
         setDeleting(false);
     }
