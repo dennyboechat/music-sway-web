@@ -36,7 +36,8 @@ const resolvers = {
                     LEFT JOIN 
                         song_entry ON song_entry.song_id = song.id
                     LEFT JOIN
-                        user_band ON user_band.user_id = song.owner_id
+                        user_band ON user_band.user_id = song.owner_id AND
+                        user_band.band_user_status_id = 1
                     LEFT JOIN
                         band ON band.id = user_band.band_id OR 
                         band.owner_id = song.owner_id

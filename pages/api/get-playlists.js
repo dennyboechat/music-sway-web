@@ -70,7 +70,10 @@ const resolvers = {
                       user_band ON user_band.band_id = band.id
                     WHERE 
                       band.owner_id = playlist.owner_id OR
-                      user_band.user_id = playlist.owner_id
+                      (
+                        user_band.user_id = playlist.owner_id AND
+                        user_band.band_user_status_id = 1
+                      )
                   )
                   AND
                   (
