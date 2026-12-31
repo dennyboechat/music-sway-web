@@ -4,6 +4,8 @@ import HeaderPanel from '@/components/header/header-panel';
 import Button from '@mui/material/Button';
 import GoogleIcon from '@mui/icons-material/Google';
 import Alert from '@mui/material/Alert';
+import Link from '@mui/material/Link';
+import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import { signIn } from 'next-auth/react';
 import { useAuthProvider } from '@/lib/auth-provider';
@@ -56,6 +58,8 @@ const HomePage = () => {
                         display: "block"
                     }}>
                         Developed by Denny Boechat
+                        {' · '}
+                        <Link component={NextLink} href="/privacy">Privacy Policy</Link>
                     </Typography>
                 </div>
             </div>
