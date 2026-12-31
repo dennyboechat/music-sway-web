@@ -11,21 +11,8 @@ const resolvers = {
   Query: {
     songs: async (roots, { }, context) => {
       try {
-        // Debug logging for production
-        console.log('get-songs context:', {
-          hasContext: !!context,
-          hasSession: !!context?.session,
-          hasUser: !!context?.session?.user,
-          userEmail: context?.session?.user?.email,
-          sessionKeys: context?.session ? Object.keys(context.session) : 'no session',
-          userKeys: context?.session?.user ? Object.keys(context.session.user) : 'no user'
-        });
-        
         const user = await getUserByEmail({ context, query });
-        console.log('getUserByEmail result:', user);
-        
         if (!user) {
-          console.log('No user found, returning null');
           return null;
         }
 

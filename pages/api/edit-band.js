@@ -34,6 +34,7 @@ const resolvers = {
                 WHERE 
                     id = $2 AND
                     owner_id = $3
+                RETURNING id
                 `,
                 [
                     band.name,
@@ -42,9 +43,9 @@ const resolvers = {
                 ]
             );
 
-            if (!results) {
-                console.error('User cannot update this band.');
-                return null;
+            // No row means it does not exist or belongs to someone else: do not touch anything related to it.
+            if (!results.length) {
+                throw new Error('User cannot update this band.');
             }
 
             results = await query(`

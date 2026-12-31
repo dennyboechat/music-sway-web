@@ -42,6 +42,7 @@ const resolvers = {
                 WHERE 
                     id = $6 AND
                     owner_id = $7
+                RETURNING id
                 `,
                 [
                     song.title,
@@ -54,9 +55,9 @@ const resolvers = {
                 ]
             );
 
-            if (!results) {
-                console.error('User cannot update this song.');
-                return null;
+            // No row means it does not exist or belongs to someone else: do not touch anything related to it.
+            if (!results.length) {
+                throw new Error('User cannot update this song.');
             }
 
             results = await query(`

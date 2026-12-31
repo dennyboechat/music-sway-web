@@ -20,6 +20,54 @@ const resolvers = {
                 return null;
             }
 
+            // Same rule as get-bands-songs: own songs, or band/public songs of someone in the user's bands.
+            const allowedSongs = await query(
+                `
+                SELECT
+                    song.id
+                FROM
+                    song
+                WHERE
+                    song.id = ANY($1::int[]) AND
+                    (
+                        song.owner_id = $2 OR
+                        (
+                            song.restriction_id IN (2, 3) AND
+                            EXISTS (
+                                SELECT 1
+                                FROM band
+                                WHERE
+                                    (
+                                        band.owner_id = song.owner_id OR
+                                        EXISTS (
+                                            SELECT 1
+                                            FROM user_band
+                                            WHERE
+                                                user_band.band_id = band.id AND
+                                                user_band.user_id = song.owner_id
+                                        )
+                                    ) AND
+                                    (
+                                        band.owner_id = $2 OR
+                                        EXISTS (
+                                            SELECT 1
+                                            FROM user_band
+                                            WHERE
+                                                user_band.band_id = band.id AND
+                                                user_band.band_user_status_id = 1 AND
+                                                user_band.user_id = $2
+                                        )
+                                    )
+                            )
+                        )
+                    )
+                `,
+                [ids, user.id]
+            );
+            if (allowedSongs.length !== new Set(ids).size) {
+                throw new Error('User cannot copy these songs.');
+            }
+
             for (const songId of ids) {
                 // Insert the song and get the new ID
                 const songResult = await query(
