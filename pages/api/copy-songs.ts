@@ -44,6 +44,7 @@ const resolvers = {
                                             FROM user_band
                                             WHERE
                                                 user_band.band_id = band.id AND
+                                                user_band.band_user_status_id = 1 AND
                                                 user_band.user_id = song.owner_id
                                         )
                                     ) AND

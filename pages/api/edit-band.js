@@ -26,7 +26,7 @@ const resolvers = {
                 ownerId: user.id,
             }
 
-            let results = await query(`
+            const results = await query(`
                 UPDATE 
                     band 
                 SET 
@@ -48,27 +48,31 @@ const resolvers = {
                 throw new Error('User cannot update this band.');
             }
 
-            results = await query(`
+            // Members who stay keep their row, because it holds their link to the band and their answer.
+            const emails = (members || []).map(member => member.invitationEmail);
+            await query(`
                 DELETE FROM 
                     user_band
                 WHERE 
-                    band_id = $1
+                    band_id = $1 AND
+                    user_invitation_email <> ALL($2::varchar[])
                 `,
-                [band.id]
+                [band.id, emails]
             );
 
-            if (members && members.length) {
-                for (let i = 0; i < members.length; i++) {
-                    const member = members[i];
-                    await query(`
-                        INSERT INTO 
-                            user_band (band_id, user_invitation_email, band_user_status_id)
-                        VALUES 
-                            ($1, $2, $3)
-                        `,
-                        [band.id, member.invitationEmail, member.status]
-                    );
-                }
+            const pendingStatusId = 2;
+            for (const email of emails) {
+                await query(`
+                    INSERT INTO 
+                        user_band (band_id, user_invitation_email, band_user_status_id)
+                    SELECT
+                        $1::int, $2::varchar, $3::int
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM user_band WHERE band_id = $1 AND user_invitation_email = $2
+                    )
+                    `,
+                    [band.id, email, pendingStatusId]
+                );
             }
 
             return band;
